@@ -7,15 +7,10 @@ unofficial client, so an AnyList change can break it.
 
 ## Install
 
-This repository is private, so Home Assistant needs a read-only token to
-download it.
-
-1. On GitHub, create a fine-grained personal access token with access to only
-   this repository and **Contents: Read-only**.
-2. In Home Assistant: **Settings → Apps** (called Add-ons before 2026) **→ App
+1. In Home Assistant: **Settings → Apps** (called Add-ons before 2026) **→ App
    store → ⋮ → Repositories**, and add
-   `https://x-access-token:<TOKEN>@github.com/HeuristicBishop/anylist-mcp`.
-3. Install **AnyList MCP**. Home Assistant builds it on the device, which
+   `https://github.com/HeuristicBishop/anylist-mcp`.
+2. Install **AnyList MCP**. Home Assistant builds it on the device, which
    takes a few minutes the first time.
 
 Updates: bump `version` in `config.yaml` and push; Home Assistant then offers
