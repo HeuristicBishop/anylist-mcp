@@ -15,7 +15,7 @@ import {
 } from "../db.js";
 import { loginWithPassword, registerWithPassword } from "./providers/password.js";
 import { loginWithGoogle, isGoogleEnabled } from "./providers/google.js";
-import { isRedirectUriAllowed } from "../security.js";
+import { isRedirectUriAllowed, matchStaticBearerToken } from "../security.js";
 
 function renderLogin(res, error = "") {
   res.render("login", {
@@ -408,6 +408,11 @@ export function requireBearerToken(req, res, next) {
     return res.status(401).json({ error: "unauthorized" });
   }
   const token = auth.slice(7);
+  const staticUserId = matchStaticBearerToken(token);
+  if (staticUserId) {
+    req.userId = staticUserId;
+    return next();
+  }
   const record = getTokenRecord(token);
   if (!record) {
     console.log(`[oauth] ANOMALOUS unknown bearer token ip=${req.ip}`);

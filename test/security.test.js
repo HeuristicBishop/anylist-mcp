@@ -1,6 +1,6 @@
 import { describe, it, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { isRedirectUriAllowed } from "../src/http/security.js";
+import { isRedirectUriAllowed, matchStaticBearerToken } from "../src/http/security.js";
 
 describe("isRedirectUriAllowed", () => {
   afterEach(() => { delete process.env.ALLOWED_REDIRECT_HOSTS; });
@@ -35,5 +35,40 @@ describe("isRedirectUriAllowed", () => {
     process.env.ALLOWED_REDIRECT_HOSTS = "";
     assert.ok(isRedirectUriAllowed("https://claude.ai/api/mcp/auth_callback"));
     assert.ok(!isRedirectUriAllowed("https://evil.example/cb"));
+  });
+});
+
+describe("matchStaticBearerToken", () => {
+  const TOKEN = "a".repeat(64);
+  afterEach(() => {
+    delete process.env.STATIC_BEARER_TOKEN;
+    delete process.env.STATIC_BEARER_USER_ID;
+  });
+
+  it("returns the configured user for the configured token", () => {
+    process.env.STATIC_BEARER_TOKEN = TOKEN;
+    process.env.STATIC_BEARER_USER_ID = "user-1";
+    assert.equal(matchStaticBearerToken(TOKEN), "user-1");
+  });
+
+  it("rejects any other token", () => {
+    process.env.STATIC_BEARER_TOKEN = TOKEN;
+    process.env.STATIC_BEARER_USER_ID = "user-1";
+    assert.equal(matchStaticBearerToken("b".repeat(64)), null);
+    assert.equal(matchStaticBearerToken(TOKEN.slice(1)), null);
+    assert.equal(matchStaticBearerToken(""), null);
+    assert.equal(matchStaticBearerToken(undefined), null);
+  });
+
+  it("accepts nothing when not configured", () => {
+    assert.equal(matchStaticBearerToken(TOKEN), null);
+    process.env.STATIC_BEARER_TOKEN = TOKEN;
+    assert.equal(matchStaticBearerToken(TOKEN), null); // no user
+  });
+
+  it("refuses a short configured token", () => {
+    process.env.STATIC_BEARER_TOKEN = "short";
+    process.env.STATIC_BEARER_USER_ID = "user-1";
+    assert.equal(matchStaticBearerToken("short"), null);
   });
 });

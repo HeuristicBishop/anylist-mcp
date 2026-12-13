@@ -1,0 +1,27 @@
+configuration:
+  anylist_email:
+    name: AnyList email
+    description: The email you sign in to AnyList with.
+  anylist_password:
+    name: AnyList password
+    description: Stored only in this app's private data. You can write "!secret anylist_password" to use secrets.yaml.
+  default_list:
+    name: Default shopping list
+    description: List used when a request doesn't name one, such as "Groceries".
+  home_assistant_discovery:
+    name: Offer to Home Assistant
+    description: Offer this server to Home Assistant's Model Context Protocol integration, with a generated token. Needed for the Home Assistant Link (Nabu Casa) route.
+  web_login_password:
+    name: Web sign-in password
+    description: Only for connecting Claude straight to this app through a tunnel. Leave empty to turn web sign-in off.
+  allowed_redirect_hosts:
+    name: Extra OAuth redirect hosts
+    description: Comma-separated hosts, on top of Claude's, that may receive sign-in codes. Only for the direct route.
+  base_url:
+    name: Public URL
+    description: The HTTPS address of this app when a tunnel serves it directly. Leave empty otherwise.
+  session_idle_minutes:
+    name: AnyList idle timeout (minutes)
+    description: How long to keep the AnyList connection open after the last request.
+network:
+  3000/tcp: MCP server over plain HTTP. Leave off unless you need LAN access.

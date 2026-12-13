@@ -10,7 +10,7 @@ WORKDIR /app
 
 # Install native build tools required by better-sqlite3
 # (better-sqlite3 ships prebuilds, so this is only needed if rebuild is triggered)
-RUN apk add --no-cache python3 make g++
+RUN apk add --no-cache python3 make g++ su-exec
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY src/ ./src/
@@ -20,6 +20,7 @@ COPY anylist-js/ ./anylist-js/
 RUN test -f anylist-js/lib/index.js || \
     { echo "ERROR: anylist-js submodule is missing. Run: git submodule update --init" && exit 1; }
 COPY package.json ./
+COPY docker-entrypoint.sh ./
 
 # Persistent data directory (SQLite DB) and config directory (allowed-emails.txt)
 RUN mkdir -p /data /config && chown node:node /data
@@ -30,8 +31,9 @@ ENV PORT=3000
 
 EXPOSE 3000
 
-# Run as the unprivileged user that ships with the node image
-USER node
+# The entrypoint drops to the unprivileged node user, except when running as a
+# Home Assistant app (see docker-entrypoint.sh).
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD wget -qO- http://localhost:3000/health || exit 1

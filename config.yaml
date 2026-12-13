@@ -1,0 +1,38 @@
+# Home Assistant app (add-on) definition. The Supervisor builds the root
+# Dockerfile on the device; nothing is pulled from a registry.
+name: AnyList MCP
+version: "1.9.7-ha.1"
+slug: anylist_mcp
+description: AnyList shopping lists, recipes and meal plans for Claude and Home Assistant, over MCP
+url: https://github.com/HeuristicBishop/anylist-mcp
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: auto
+# Offers the server to Home Assistant's Model Context Protocol integration.
+discovery:
+  - mcp
+# Off by default: Home Assistant reaches the server on the internal app
+# network. Turn it on only to sign in from another device on your LAN.
+ports:
+  3000/tcp: null
+watchdog: http://[HOST]:[PORT:3000]/health
+backup_exclude:
+  - "*.db-shm"
+  - "*.db-wal"
+options:
+  anylist_email: null
+  anylist_password: null
+  home_assistant_discovery: true
+  session_idle_minutes: 30
+schema:
+  anylist_email: email
+  anylist_password: password
+  default_list: str?
+  home_assistant_discovery: bool
+  web_login_password: password?
+  allowed_redirect_hosts: str?
+  base_url: url?
+  session_idle_minutes: int(1,1440)

@@ -1,5 +1,7 @@
 # Unofficial AnyList MCP Server
 
+> **Home Assistant app:** this fork also installs as a Home Assistant app (add-on). See [DOCS.md](DOCS.md) to install and connect it.
+
 An MCP server that integrates with [AnyList](https://www.anylist.com/) — shopping lists, recipes, and meal planning — exposed via the Model Context Protocol. Works with Claude Desktop, Claude Code, Claude Web/Mobile, or any MCP-compatible client like Home Assistant.
 
 Two deployment modes:
