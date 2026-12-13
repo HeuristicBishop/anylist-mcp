@@ -1,7 +1,7 @@
 # Home Assistant app (add-on) definition. The Supervisor builds the root
 # Dockerfile on the device; nothing is pulled from a registry.
 name: AnyList MCP
-version: "1.9.7-ha.1"
+version: "1.9.7-ha.2"
 slug: anylist_mcp
 description: AnyList shopping lists, recipes and meal plans for Claude and Home Assistant, over MCP
 url: https://github.com/HeuristicBishop/anylist-mcp

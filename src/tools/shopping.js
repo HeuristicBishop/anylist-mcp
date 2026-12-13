@@ -106,11 +106,13 @@ export function register(server, getClient) {
       switch (action) {
         case "list_lists": {
           await client.connect(list_name || null);
-          const stores = client.getStores();
-          const sig = stores.map(s => s.name).join(',');
-          if (sig !== lastStoreSignature) {
-            lastStoreSignature = sig;
-            registeredTool.update({ description: buildDescription(stores) });
+          if (client.targetList) {
+            const stores = client.getStores();
+            const sig = stores.map(s => s.name).join(',');
+            if (sig !== lastStoreSignature) {
+              lastStoreSignature = sig;
+              registeredTool.update({ description: buildDescription(stores) });
+            }
           }
           const lists = client.getLists();
           if (lists.length === 0) return textResponse("No lists found in the account.");

@@ -26,10 +26,16 @@ class AnyListClient {
       throw error;
     }
 
+    // No list asked for and no default: sign in only, so account-wide actions
+    // (list_lists, recipes, meal plan) work. With exactly one list, use it.
+    // List actions then report which lists exist (see _noListError).
     if (!targetListName) {
-      const error = new Error('No list name provided and no default list configured');
-      console.error(error.message);
-      throw error;
+      await this.login();
+      if (!this.targetList) {
+        const lists = this.client.lists || [];
+        if (lists.length === 1) this.targetList = lists[0];
+      }
+      return true;
     }
 
     // If already connected to the same list, skip reconnection
@@ -102,6 +108,14 @@ class AnyListClient {
     this.client = client;
   }
 
+  _noListError() {
+    const names = this.getAvailableListNames();
+    return new Error(
+      'No list name provided and no default list configured. Specify list_name' +
+      (names.length ? `. Available lists: ${names.join(', ')}` : '.')
+    );
+  }
+
   getAvailableListNames() {
     if (!this.client || !this.client.lists) return [];
     return this.client.lists.map(list => list.name);
@@ -125,7 +139,7 @@ class AnyListClient {
   // callers: delete the item and re-add it with the new quantity.
   async addItem(itemName, quantity = 1, notes = null, category = "other", store = null) {
     if (!this.targetList) {
-      const error = new Error('Not connected to any list. Call connect() first.');
+      const error = this._noListError();
       console.error(error.message);
       throw error;
     }
@@ -194,7 +208,7 @@ class AnyListClient {
 
   async deleteItem(itemName) {
     if (!this.targetList) {
-      const error = new Error('Not connected to any list. Call connect() first.');
+      const error = this._noListError();
       console.error(error.message);
       throw error;
     }
@@ -220,7 +234,7 @@ class AnyListClient {
 
   async removeItem(itemName) {
     if (!this.targetList) {
-      const error = new Error('Not connected to any list. Call connect() first.');
+      const error = this._noListError();
       console.error(error.message);
       throw error;
     }
@@ -252,7 +266,7 @@ class AnyListClient {
 
   async uncheckItem(itemName) {
     if (!this.targetList) {
-      const error = new Error('Not connected to any list. Call connect() first.');
+      const error = this._noListError();
       console.error(error.message);
       throw error;
     }
@@ -283,7 +297,7 @@ class AnyListClient {
 
   async getItems(includeChecked = false, includeNotes = false) {
     if (!this.targetList) {
-      const error = new Error('Not connected to any list. Call connect() first.');
+      const error = this._noListError();
       console.error(error.message);
       throw error;
     }
@@ -346,14 +360,14 @@ class AnyListClient {
 
   getStores() {
     if (!this.targetList) {
-      throw new Error('Not connected to any list. Call connect() first.');
+      throw this._noListError();
     }
     return this.targetList.stores || [];
   }
 
   async setItemStore(itemName, storeName) {
     if (!this.targetList) {
-      throw new Error('Not connected to any list. Call connect() first.');
+      throw this._noListError();
     }
     const item = this.targetList.getItemByName(itemName);
     if (!item) {
@@ -373,7 +387,7 @@ class AnyListClient {
 
   async createStore(storeName) {
     if (!this.targetList) {
-      throw new Error('Not connected to any list. Call connect() first.');
+      throw this._noListError();
     }
     try {
       const store = await this.targetList.createStore(storeName);
@@ -386,7 +400,7 @@ class AnyListClient {
 
   async deleteStore(storeName) {
     if (!this.targetList) {
-      throw new Error('Not connected to any list. Call connect() first.');
+      throw this._noListError();
     }
     const store = this.targetList.findStoreByName(storeName);
     if (!store) {
